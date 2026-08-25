@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SqftSense — House Price Estimator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --paper: #f6f4ee;
+            --blueprint: #1b3a5c;
+            --blueprint-line: #2c5079;
+            --cyan: #4fd1c5;
+            --brass: #c9962f;
+            --ink: #1a2229;
+            --muted: #5c6b78;
+            --error: #b3452c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--ink);
+            background-color: var(--paper);
+            background-image:
+                linear-gradient(rgba(27, 58, 92, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(27, 58, 92, 0.06) 1px, transparent 1px);
+            background-size: 28px 28px;
+            min-height: 100vh;
+        }
+
+        .wrap {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 48px 24px 80px;
+        }
+
+        header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--blueprint);
+            padding-bottom: 16px;
+            margin-bottom: 8px;
+        }
+
+        .brand {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--blueprint);
+        }
+
+        .brand span {
+            color: var(--brass);
+        }
+
+        .tag {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .subhead {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+            color: var(--muted);
+            margin: 12px 0 40px;
+        }
+
+        .sheet {
+            background: #fffdfa;
+            border: 1px solid rgba(27, 58, 92, 0.25);
+            box-shadow: 4px 4px 0 rgba(27, 58, 92, 0.08);
+            padding: 32px;
+        }
+
+        .field {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--blueprint);
+            margin-bottom: 8px;
+        }
+
+        .row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .row .field {
+            flex: 1;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 15px;
+            border: 1.5px solid rgba(27, 58, 92, 0.35);
+            background: #fff;
+            color: var(--ink);
+            transition: border-color 0.15s ease;
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 3px rgba(79, 209, 197, 0.25);
+        }
+
+        .hint {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: var(--blueprint);
+            color: #fff;
+            border: none;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        button:hover {
+            background: #142c47;
+        }
+
+        .errors {
+            background: rgba(179, 69, 44, 0.08);
+            border-left: 3px solid var(--error);
+            padding: 14px 16px;
+            margin-bottom: 24px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+            color: var(--error);
+        }
+
+        .errors ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        .warning {
+            background: rgba(201, 150, 47, 0.1);
+            border-left: 3px solid var(--brass);
+            padding: 14px 16px;
+            margin-bottom: 24px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            color: #8a6b1f;
+        }
+
+        /* Result: blueprint dimension-line motif */
+        .result {
+            margin-top: 40px;
+            padding-top: 32px;
+            border-top: 1px dashed rgba(27, 58, 92, 0.4);
+        }
+
+        .dim-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .dim-line .cap {
+            width: 1px;
+            height: 14px;
+            background: var(--blueprint);
+        }
+
+        .dim-line .bar {
+            flex: 1;
+            height: 1px;
+            background: var(--blueprint);
+        }
+
+        .dim-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .price {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 52px;
+            font-weight: 600;
+            color: var(--blueprint);
+            line-height: 1;
+            margin: 4px 0 16px;
+        }
+
+        .price .accent {
+            color: var(--brass);
+        }
+
+        .spec-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .spec-list strong {
+            display: block;
+            color: var(--ink);
+            font-size: 14px;
+            margin-top: 2px;
+        }
+
+        .footnote {
+            margin-top: 48px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        @media (max-width: 520px) {
+            .row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .price {
+                font-size: 38px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <header>
+            <div class="brand">Sqft<span>Sense</span></div>
+            <div class="tag">XGBoost · India</div>
+        </header>
+        <p class="subhead">Estimate a fair asking price from size, layout, and location — trained on pan-India listing
+            data.</p>
+
+        {% if load_error %}
+        <div class="warning">⚠ {{ load_error }}</div>
+        {% endif %}
+
+        <div class="sheet">
+            {% if errors %}
+            <div class="errors">
+                <ul>
+                    {% for err in errors %}<li>{{ err }}</li>{% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <form method="POST" action="/predict">
+                <div class="field">
+                    <label for="address">Location</label>
+                    <input type="text" id="address" name="address" placeholder="e.g. Whitefield, Bangalore"
+                        value="{{ form.address if form else '' }}" required>
+                    <div class="hint">Locality + city works best. Geocoded via OpenStreetMap.</div>
+                </div>
+
+                <div class="row">
+                    <div class="field">
+                        <label for="bhk">BHK</label>
+                        <input type="number" id="bhk" name="bhk" min="1" max="20" step="1" placeholder="3"
+                            value="{{ form.bhk if form else '' }}" required>
+                    </div>
+                    <div class="field">
+                        <label for="square_ft">Square feet</label>
+                        <input type="number" id="square_ft" name="square_ft" min="1" step="1" placeholder="1450"
+                            value="{{ form.square_ft if form else '' }}" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="field">
+                        <label for="construction_status">Construction status</label>
+                        <select id="construction_status" name="construction_status" required>
+                            <option value="ready" {% if form and form.construction_status=='ready' %}selected{% endif
+                                %}>Ready to move</option>
+                            <option value="under_construction" {% if form and
+                                form.construction_status=='under_construction' %}selected{% endif %}>Under construction
+                            </option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="resale">Listing type</label>
+                        <select id="resale" name="resale" required>
+                            <option value="yes" {% if form and form.resale=='yes' %}selected{% endif %}>Resale</option>
+                            <option value="no" {% if form and form.resale=='no' %}selected{% endif %}>New</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="field">
+                        <label for="rera">RERA approved</label>
+                        <select id="rera" name="rera" required>
+                            <option value="yes" {% if form and form.rera=='yes' %}selected{% endif %}>Yes</option>
+                            <option value="no" {% if form and form.rera=='no' %}selected{% endif %}>No</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="posted_by">Posted by</label>
+                        <select id="posted_by" name="posted_by" required>
+                            <option value="Owner" {% if form and form.posted_by=='Owner' %}selected{% endif %}>Owner
+                            </option>
+                            <option value="Dealer" {% if form and form.posted_by=='Dealer' %}selected{% endif %}>Dealer
+                            </option>
+                            <option value="Builder" {% if form and form.posted_by=='Builder' %}selected{% endif %}>
+                                Builder</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit">Estimate price</button>
+            </form>
+
+            {% if result %}
+            <div class="result">
+                <div class="dim-line">
+                    <div class="cap"></div>
+                    <div class="bar"></div>
+                    <div class="dim-label">Estimated Price</div>
+                    <div class="bar"></div>
+                    <div class="cap"></div>
+                </div>
+                <div class="price">{{ result.price_display }}</div>
+
+                <div class="spec-list">
+                    <div>Location matched<strong>{{ result.matched_location }}</strong></div>
+                    <div>Configuration<strong>{{ result.bhk | int }} BHK</strong></div>
+                    <div>Area<strong>{{ result.square_ft | int }} sqft</strong></div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="footnote">Model: XGBoost regressor · R² 0.82 · MAE ₹21.4L on held-out data</div>
+    </div>
+</body>
+
+</html>
